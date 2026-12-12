@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Profitability & Stock Optimization System</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <h2>Product Profitibility & Stock Optimization</h2>
+                <p>Profitability & Stock AI</p>
+            </div>
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-section="overview">Overview & Insights</button>
+                <button class="nav-item" data-section="forecasting">ML Forecasting</button>
+                <button class="nav-item" data-section="pricing">Pricing & Competitor</button>
+                <button class="nav-item" data-section="inventory">Inventory & ABC</button>
+                <button class="nav-item" data-section="advisor">Capital Advisor</button>
+            </nav>
+            <div class="sidebar-footer">
+                <span class="status-pill" id="api-status">Connecting...</span>
+            </div>
+        </aside>
+
+        <div class="main-wrapper">
+            <header class="topbar">
+                <div class="topbar-filters">
+                    <label for="filter-store"><strong>Store:</strong></label>
+                    <select id="filter-store"><option value="ALL">All Stores</option></select>
+                    <label for="filter-region"><strong>Region:</strong></label>
+                    <select id="filter-region"><option value="ALL">All Regions</option></select>
+                </div>
+                <div class="topbar-actions">
+                    <label class="btn-outline">
+                        Upload CSV
+                        <input type="file" id="csv-upload-input" accept=".csv" hidden>
+                    </label>
+                    <button id="export-pdf-btn" class="btn-secondary">Export PDF Report</button>
+                    <button id="theme-toggle-btn" class="btn-outline">Dark Mode</button>
+                </div>
+            </header>
+
+            <div id="upload-status" class="upload-banner"></div>
+
+            <main class="content">
+                <div class="tab-section active" id="section-overview">
+                    <section class="card insights-card">
+                        <div class="card-header">
+                            <h2>Automated AI Business Insights</h2>
+                            <span class="badge badge-a">Live Analysis</span>
+                        </div>
+                        <ul id="insights-list" class="insights-list">
+                            <li>Loading automated insights...</li>
+                        </ul>
+                    </section>
+
+                    <section class="kpi-grid">
+                        <div class="kpi-card">
+                            <p class="kpi-label">Total Revenue</p>
+                            <h2 id="kpi-revenue">--</h2>
+                        </div>
+                        <div class="kpi-card">
+                            <p class="kpi-label">Total Profit</p>
+                            <h2 id="kpi-profit" class="text-green">--</h2>
+                        </div>
+                        <div class="kpi-card">
+                            <p class="kpi-label">Overall Profit Margin</p>
+                            <h2 id="kpi-margin">--</h2>
+                        </div>
+                        <div class="kpi-card">
+                            <p class="kpi-label">Total Units Sold</p>
+                            <h2 id="kpi-units">--</h2>
+                        </div>
+                    </section>
+
+                    <section class="charts-grid">
+                        <div class="card">
+                            <div class="card-header">
+                                <h2>Category Revenue vs. Profit</h2>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="categoryChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h2>External Factors Impact</h2>
+                                <select id="impact-selector">
+                                    <option value="seasonality" selected>Seasonality</option>
+                                    <option value="weather">Weather Condition</option>
+                                    <option value="promotion">Holiday / Promotion</option>
+                                </select>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="impactChart"></canvas>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="tab-section" id="section-forecasting">
+                    <section class="card">
+                        <div class="card-header">
+                            <h2>ML Demand Forecast</h2>
+                            <div class="controls-group">
+                                <select id="forecast-product"></select>
+                                <select id="forecast-days">
+                                    <option value="7" selected>Next 7 Days</option>
+                                    <option value="14">Next 14 Days</option>
+                                    <option value="30">Next 30 Days</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="forecastChart"></canvas>
+                        </div>
+                    </section>
+
+                    <section class="card">
+                        <div class="card-header">
+                            <h2>ML Model Performance Comparison</h2>
+                            <span class="badge badge-a" id="best-model-badge">Best: --</span>
+                        </div>
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Model</th>
+                                        <th>MAE</th>
+                                        <th>RMSE</th>
+                                        <th>R² Score</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="model-comparison-body"></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="tab-section" id="section-pricing">
+                    <section class="card">
+                        <div class="card-header">
+                            <h2>"What-If" Pricing & Discount Simulator</h2>
+                        </div>
+                        <div class="simulator-grid">
+                            <div class="sim-inputs">
+                                <div class="input-group">
+                                    <label for="sim-product">Product</label>
+                                    <select id="sim-product"></select>
+                                </div>
+                                <div class="input-group">
+                                    <label for="sim-price">Selling Price (₹)</label>
+                                    <input type="number" id="sim-price" step="0.5" value="55">
+                                </div>
+                                <div class="input-group">
+                                    <label for="sim-discount">Discount (%): <span id="sim-discount-val">10</span>%</label>
+                                    <input type="range" id="sim-discount" min="0" max="50" value="10">
+                                </div>
+                                <div class="input-group">
+                                    <label for="sim-comp-price">Competitor Price (₹)</label>
+                                    <input type="number" id="sim-comp-price" step="0.5" value="55">
+                                </div>
+                                <div class="input-group checkbox-group">
+                                    <input type="checkbox" id="sim-promo">
+                                    <label for="sim-promo">Holiday / Promotion Active</label>
+                                </div>
+                                <button id="run-sim-btn" class="btn-primary">Run Simulation</button>
+                            </div>
+
+                            <div class="sim-results">
+                                <div class="sim-metric">
+                                    <p>Predicted Daily Demand</p>
+                                    <h3 id="sim-res-units">-- units</h3>
+                                </div>
+                                <div class="sim-metric">
+                                    <p>Effective Price (After Discount)</p>
+                                    <h3 id="sim-res-price">--</h3>
+                                </div>
+                                <div class="sim-metric">
+                                    <p>Expected Daily Revenue</p>
+                                    <h3 id="sim-res-revenue">--</h3>
+                                </div>
+                                <div class="sim-metric">
+                                    <p>Expected Daily Profit</p>
+                                    <h3 id="sim-res-profit" class="text-green">--</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="card">
+                        <div class="card-header">
+                            <h2>Competitor Price Gap Analysis (Our Price vs. Competitor)</h2>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="competitorGapChart"></canvas>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="tab-section" id="section-inventory">
+                    <section class="card">
+                        <div class="card-header">
+                            <h2>Stock Optimization & Reorder Alerts <small class="hint-text">(Click any Product ID for Deep-Dive)</small></h2>
+                            <div class="controls-group">
+                                <label for="lead-time-input">Lead Time (Days):</label>
+                                <input type="number" id="lead-time-input" value="7" min="1" max="60">
+                                <button id="update-stock-btn" class="btn-primary">Recalculate</button>
+                                <button id="export-csv-btn" class="btn-secondary">Export Reorder CSV</button>
+                            </div>
+                        </div>
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Product ID</th>
+                                        <th>Current Stock</th>
+                                        <th>Avg Daily Demand</th>
+                                        <th>Safety Stock</th>
+                                        <th>Reorder Point (ROP)</th>
+                                        <th>Status</th>
+                                        <th>Recommended Order Qty</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="stock-table-body"></tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <section class="card">
+                        <div class="card-header">
+                            <h2>Product Profitability & ABC Inventory Classification <small class="hint-text">(Click any Product ID for Deep-Dive)</small></h2>
+                        </div>
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Product ID</th>
+                                        <th>Category</th>
+                                        <th>Total Revenue</th>
+                                        <th>Total Profit</th>
+                                        <th>Margin (%)</th>
+                                        <th>Profit Share (%)</th>
+                                        <th>ABC Class</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="profitability-table-body"></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="tab-section" id="section-advisor">
+                    <section class="card">
+                        <div class="card-header">
+                            <h2>Smart Capital & Stock Investment Advisor</h2>
+                            <div class="controls-group">
+                                <label for="investment-budget-input">Available Budget (₹):</label>
+                                <input type="number" id="investment-budget-input" class="budget-input" value="500000" min="1000" step="5000">
+                                <button id="calculate-investment-btn" class="btn-primary">Optimize Investment</button>
+                            </div>
+                        </div>
+
+                        <div class="kpi-grid advisor-kpis">
+                            <div class="kpi-card">
+                                <p class="kpi-label">Capital Allocated</p>
+                                <h2 id="inv-invested">--</h2>
+                            </div>
+                            <div class="kpi-card">
+                                <p class="kpi-label">Expected Net Profit</p>
+                                <h2 id="inv-profit" class="text-green">--</h2>
+                            </div>
+                            <div class="kpi-card">
+                                <p class="kpi-label">Expected Portfolio ROI</p>
+                                <h2 id="inv-roi">--</h2>
+                            </div>
+                            <div class="kpi-card">
+                                <p class="kpi-label">Unallocated Cash</p>
+                                <h2 id="inv-remaining">--</h2>
+                            </div>
+                        </div>
+
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Priority</th>
+                                        <th>Product ID</th>
+                                        <th>Category</th>
+                                        <th>ABC Class</th>
+                                        <th>Unit Cost</th>
+                                        <th>ROI (%)</th>
+                                        <th>Units to Buy</th>
+                                        <th>Capital Required</th>
+                                        <th>Expected Profit</th>
+                                        <th>Investment Verdict</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="investment-table-body"></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div id="product-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">Product Deep-Dive</h2>
+                <button id="close-modal-btn" class="modal-close">&times;</button>
+            </div>
+            <div class="modal-kpis">
+                <div class="sim-metric"><p>Our Avg Price</p><h3 id="modal-our-price">--</h3></div>
+                <div class="sim-metric"><p>Competitor Price</p><h3 id="modal-comp-price">--</h3></div>
+                <div class="sim-metric"><p>Avg Cost Price</p><h3 id="modal-cost-price">--</h3></div>
+                <div class="sim-metric"><p>Total Profit</p><h3 id="modal-profit" class="text-green">--</h3></div>
+            </div>
+            <div class="modal-body-grid">
+                <div>
+                    <h3 class="sub-heading">Monthly Units Sold Trend</h3>
+                    <div class="chart-container-sm">
+                        <canvas id="modalTrendChart"></canvas>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="sub-heading">Store-Wise Current Stock</h3>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Store ID</th>
+                                    <th>Region</th>
+                                    <th>Stock</th>
+                                </tr>
+                            </thead>
+                            <tbody id="modal-store-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
